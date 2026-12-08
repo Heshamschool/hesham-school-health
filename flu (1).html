@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#3D0070">
+<title>لقاح الإنفلونزا الموسمية — ابتدائية هشام بن عبد الملك</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{
+  --p:#4F008C;--p-d:#2A004D;--p-l:#F3ECFA;
+  --c:#FF375E;--c-l:#FFE9EE;
+  --t:#00897B;--t-d:#00695F;--t-l:#E3F4F2;
+  --ink:#1B1530;--mut:#6E6882;--line:#E6E1EE;--bg:#F7F5FA
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Tajawal,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
+.hidden{display:none!important}
+
+/* ---------- header ---------- */
+.hero{position:relative;overflow:hidden;color:#fff;
+  background:linear-gradient(140deg,var(--p-d) 0%,var(--p) 55%,#6A12B0 100%);
+  padding:20px 18px 64px}
+.hero::before{content:"";position:absolute;width:340px;height:340px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,55,94,.55),transparent 65%);top:-160px;left:-120px}
+.hero::after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,rgba(0,137,123,.55),transparent 65%);bottom:-150px;right:-90px}
+.hero>*{position:relative;z-index:1}
+.topbar{display:flex;justify-content:space-between;align-items:center;font-size:12px;opacity:.92}
+.moe{display:flex;align-items:center;gap:8px;font-weight:700}
+.moe i{display:block;width:4px;height:28px;border-radius:4px;background:linear-gradient(var(--t),#3FBFAE)}
+.moe small{display:block;font-weight:500;opacity:.85;font-size:11px}
+.datechip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);padding:4px 10px;border-radius:30px;white-space:nowrap}
+.hero h1{margin:26px 0 6px;font-size:28px;font-weight:900;letter-spacing:-.3px;line-height:1.25}
+.hero h1 span{color:#FF8FA6}
+.hero p{margin:0;font-size:15px;opacity:.92;max-width:460px}
+.badge{display:inline-flex;align-items:center;gap:6px;margin-top:14px;background:var(--c);color:#fff;
+  font-weight:800;font-size:13px;padding:6px 12px;border-radius:30px;box-shadow:0 6px 16px rgba(255,55,94,.35)}
+.badge b{width:7px;height:7px;border-radius:50%;background:#fff;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.3}}
+
+main{max-width:560px;margin:-44px auto 30px;padding:0 14px;position:relative;z-index:2}
+.card{background:#fff;border-radius:22px;box-shadow:0 10px 30px rgba(42,0,77,.08);padding:20px;margin-bottom:14px}
+.sec-title{display:flex;align-items:center;gap:8px;margin:0 0 14px;font-size:17px;font-weight:800;color:var(--p-d)}
+.sec-title::before{content:"";width:6px;height:20px;border-radius:6px;background:linear-gradient(var(--c),var(--p))}
+
+/* ---------- tips ---------- */
+.tips{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tip{border-radius:16px;padding:12px 12px 10px}
+.tip h4{margin:0 0 6px;font-size:14px;font-weight:800;display:flex;align-items:center;gap:6px}
+.tip ul{margin:0;padding:0;list-style:none;font-size:13.5px}
+.tip li{padding-inline-start:14px;position:relative;margin:3px 0}
+.tip li::before{content:"";position:absolute;right:0;top:9px;width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.5}
+.tip.before{background:var(--p-l);color:var(--p-d)}
+.tip.after{background:var(--t-l);color:var(--t-d)}
+.info{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.info div{background:var(--p-l);border-radius:16px;padding:10px 6px;text-align:center}
+.info small{display:block;color:var(--mut);font-size:11.5px;font-weight:700}
+.info b{display:block;color:var(--p-d);font-size:14px;font-weight:900;line-height:1.35}
+.coord{background:linear-gradient(90deg,var(--t-l),#F0FAF8);border-right:4px solid var(--t);color:var(--t-d);border-radius:14px;padding:10px 12px;font-size:13.5px;font-weight:700;margin-bottom:14px}
+.alert{grid-column:1/-1;background:var(--c-l);color:#B3123A;border-radius:16px;padding:10px 12px;font-size:13.5px;display:flex;gap:8px;align-items:flex-start}
+.alert strong{white-space:nowrap}
+
+/* ---------- form ---------- */
+.field{margin-bottom:16px}
+.field>label{display:block;font-weight:800;font-size:14px;margin-bottom:7px}
+.field>label em{color:var(--c);font-style:normal}
+input[type=text],input[type=password],textarea{width:100%;font:inherit;font-size:16px;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;background:#FCFBFE;transition:.15s}
+input:focus,textarea:focus{outline:none;border-color:var(--p);background:#fff;box-shadow:0 0 0 4px rgba(79,0,140,.08)}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg label{cursor:pointer}
+.seg input{display:none}
+.seg span{display:block;padding:8px 14px;border:1.5px solid var(--line);border-radius:30px;font-weight:700;font-size:14px;transition:.15s}
+.seg input:checked+span{background:var(--p);border-color:var(--p);color:#fff}
+
+.big{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big label{cursor:pointer}
+.big input{display:none}
+.big .opt{border:2px solid var(--line);border-radius:18px;padding:16px 10px;text-align:center;transition:.15s;height:100%}
+.big .ico{width:42px;height:42px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;font-size:20px;font-weight:900;background:var(--bg);color:var(--mut)}
+.big .opt b{display:block;font-size:16px}
+.big .opt small{color:var(--mut);font-size:12px}
+.big input:checked+.opt.yes{border-color:var(--t);background:var(--t-l)}
+.big input:checked+.opt.yes .ico{background:var(--t);color:#fff}
+.big input:checked+.opt.no{border-color:var(--c);background:var(--c-l)}
+.big input:checked+.opt.no .ico{background:var(--c);color:#fff}
+
+.screen{background:var(--bg);border-radius:18px;padding:6px 14px;margin-bottom:16px}
+.screen .head{font-size:13px;color:var(--mut);padding:8px 0 2px}
+.q{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.q:last-of-type{border-bottom:0}
+.yn{display:flex;background:#fff;border:1.5px solid var(--line);border-radius:30px;padding:3px;flex-shrink:0}
+.yn input{display:none}
+.yn label{cursor:pointer}
+.yn span{display:block;padding:4px 13px;border-radius:30px;font-weight:800;font-size:13px;color:var(--mut)}
+.yn input:checked+span.y{background:var(--c);color:#fff}
+.yn input:checked+span.n{background:var(--t);color:#fff}
+.screen .warn{background:var(--c-l);color:#B3123A;border-radius:12px;padding:8px 10px;font-size:13px;margin:4px 0 10px}
+
+.check{display:flex;gap:10px;align-items:center;font-size:14px;cursor:pointer;margin:4px 0 2px}
+.check input{width:20px;height:20px;accent-color:var(--p)}
+.err{color:#C4103A;font-weight:700;font-size:14px;min-height:20px;margin-top:8px}
+button{font:inherit;cursor:pointer;border:0}
+.cta{width:100%;margin-top:6px;padding:15px;border-radius:16px;font-size:17px;font-weight:900;color:#fff;
+  background:linear-gradient(90deg,var(--p),#7A1FC2);box-shadow:0 10px 22px rgba(79,0,140,.28);transition:.15s}
+.cta:active{transform:scale(.98)}
+.cta:disabled{opacity:.6}
+
+.done{text-align:center;padding:34px 20px}
+.done .ring{width:84px;height:84px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;font-size:40px;color:#fff;
+  background:linear-gradient(135deg,var(--t),#2FB5A4);box-shadow:0 0 0 10px var(--t-l)}
+.done h2{margin:0 0 6px;color:var(--p-d);font-weight:900}
+.done p{color:var(--mut);margin:0 0 18px}
+.ghost{background:var(--p-l);color:var(--p);font-weight:800;padding:11px 20px;border-radius:14px}
+
+footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 0 24px}
+footer a{color:var(--mut)}
+
+/* ---------- admin ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.stat{border-radius:16px;padding:10px 6px;text-align:center;font-size:12px;font-weight:700;background:var(--p-l);color:var(--p-d)}
+.stat b{display:block;font-size:24px;font-weight:900}
+.stat.t{background:var(--t-l);color:var(--t-d)}.stat.c{background:var(--c-l);color:#B3123A}.stat.m{background:var(--bg);color:var(--mut)}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tools select,.tools button{font:inherit;font-size:13px;font-weight:700;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border:1px solid var(--line);padding:7px 5px;text-align:center;vertical-align:middle}
+th{background:var(--p);color:#fff;font-weight:800}
+tr.flag td{background:#FFF5F7}
+.pill{display:inline-block;padding:1px 10px;border-radius:20px;font-weight:800;font-size:12px}
+.pill.ok{background:var(--t-l);color:var(--t-d)}.pill.no{background:#eee;color:#666}
+.del{font-size:12px;padding:4px 10px;border-radius:10px;background:var(--bg);color:var(--mut)}
+#listCard{max-width:none}
+.print-head,.sig{display:none}
+@media (min-width:700px){main.wide{max-width:900px}}
+@media (max-width:420px){.hero h1{font-size:24px}.tips{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff}
+  .hero,footer,.tools,.noprint,#loginCard{display:none!important}
+  main{margin:0;max-width:none;padding:0}
+  .card{box-shadow:none;padding:0;border-radius:0}
+  .print-head{display:block;text-align:center;margin-bottom:10px}
+  .print-head h2{margin:4px 0;color:#000}
+  .stats{display:none}
+  th{background:#e6e6e6!important;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  tr.flag td{background:#fff!important}
+  .sig{display:flex!important;justify-content:space-between;margin-top:40px;font-weight:700}
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="topbar">
+    <div class="moe"><i></i><div>وزارة التعليم<small>ابتدائية هشام بن عبد الملك — الخرج</small></div></div>
+    <div class="datechip" id="hdrDate"></div>
+  </div>
+  <h1>لقاح <span>الإنفلونزا</span> الموسمية</h1>
+  <p id="heroText">سجّل رغبتك في أخذ اللقاح لدى الفريق الطبي التابع لوزارة الصحة.</p>
+  <div class="badge" id="heroBadge"><b></b> زيارة الفريق الطبي غدًا</div>
+</div>
+
+<main id="main">
+<!-- ============ TEACHER VIEW ============ -->
+<section id="teacherView">
+  <div class="card">
+    <h3 class="sec-title">موعد ومكان اللقاح</h3>
+    <div class="info">
+      <div><small>المكان</small><b>غرفة العيادة المدرسية</b></div>
+      <div><small>الوقت</small><b>من ٧ إلى ١٠ صباحًا</b></div>
+      <div><small>اليوم</small><b>غدًا</b></div>
+    </div>
+    <div class="coord">نسّق مع الموجه الصحي قبل حضورك للعيادة لأخذ اللقاح.</div>
+    <h3 class="sec-title">تعليمات اللقاح</h3>
+    <div class="tips">
+      <div class="tip before">
+        <h4>قبل اللقاح</h4>
+        <ul>
+          <li>تناوَل وجبتك المعتادة</li>
+          <li>البس ما يسهل رفع كمّه</li>
+          <li>أبلغ الفريق بأي حرارة أو حساسية</li>
+        </ul>
+      </div>
+      <div class="tip after">
+        <h4>بعد اللقاح</h4>
+        <ul>
+          <li>انتظر ١٥ دقيقة للملاحظة</li>
+          <li>ألم الذراع والحرارة الخفيفة طبيعيان</li>
+          <li>لا تفرك مكان الحقن</li>
+        </ul>
+      </div>
+      <div class="alert"><strong>اطلب المساعدة فورًا</strong><span>عند صعوبة التنفس أو تورّم الوجه والحلق أو دوخة شديدة.</span></div>
+    </div>
+  </div>
+
+  <div class="card" id="formCard">
+    <h3 class="sec-title">بيانات التسجيل</h3>
+    <form id="frm" novalidate>
+      <div class="field">
+        <label for="name">الاسم الرباعي <em>*</em></label>
+        <input type="text" id="name" maxlength="80" autocomplete="name" placeholder="اكتب اسمك الرباعي">
+      </div>
+
+      <div class="field">
+        <label for="mobile">رقم الجوال <em>*</em></label>
+        <input type="text" id="mobile" inputmode="numeric" maxlength="10" dir="ltr" style="text-align:right" placeholder="05xxxxxxxx">
+      </div>
+
+
+      <div class="field">
+        <label>هل ترغب في أخذ اللقاح؟ <em>*</em></label>
+        <div class="big">
+          <label><input type="radio" name="want" value="yes"><div class="opt yes"><div class="ico">✓</div><b>نعم، أرغب</b><small>سأتلقى اللقاح غدًا</small></div></label>
+          <label><input type="radio" name="want" value="no"><div class="opt no"><div class="ico">✕</div><b>لا أرغب</b><small>أعتذر هذه المرة</small></div></label>
+        </div>
+      </div>
+
+      <div id="screen" class="screen hidden">
+        <div class="head">أسئلة سريعة للفريق الطبي</div>
+        <div class="q"><span>حرارة أو مرض حاد حاليًا؟</span><span class="yn"><label><input type="radio" name="fever_now" value="1"><span class="y">نعم</span></label><label><input type="radio" name="fever_now" value="0"><span class="n">لا</span></label></span></div>
+        <div class="q"><span>حساسية شديدة من البيض أو لقاح/دواء؟</span><span class="yn"><label><input type="radio" name="severe_allergy" value="1"><span class="y">نعم</span></label><label><input type="radio" name="severe_allergy" value="0"><span class="n">لا</span></label></span></div>
+        <div class="q"><span>تفاعل شديد من لقاح إنفلونزا سابق؟</span><span class="yn"><label><input type="radio" name="prev_reaction" value="1"><span class="y">نعم</span></label><label><input type="radio" name="prev_reaction" value="0"><span class="n">لا</span></label></span></div>
+        <div class="q"><span>إصابة سابقة بمتلازمة غيلان باريه؟</span><span class="yn"><label><input type="radio" name="gbs_history" value="1"><span class="y">نعم</span></label><label><input type="radio" name="gbs_history" value="0"><span class="n">لا</span></label></span></div>
+        <div class="q"><span>أخذت لقاح هذا الموسم مسبقًا؟</span><span class="yn"><label><input type="radio" name="already_taken" value="1"><span class="y">نعم</span></label><label><input type="radio" name="already_taken" value="0"><span class="n">لا</span></label></span></div>
+        <div id="screenWarn" class="warn hidden">سيتم تنبيه الفريق الطبي بإجابتك ليقرر المناسب لك.</div>
+      </div>
+
+      <div class="field">
+        <label for="notes">ملاحظات <span style="color:var(--mut);font-weight:500">(اختياري)</span></label>
+        <textarea id="notes" rows="2" maxlength="300" placeholder="أي معلومة للفريق الطبي"></textarea>
+      </div>
+
+      <label class="check"><input type="checkbox" id="ack"> اطّلعت على تعليمات اللقاح</label>
+      <div id="err" class="err"></div>
+      <button type="submit" class="cta" id="sendBtn">إرسال التسجيل</button>
+    </form>
+  </div>
+
+  <div class="card done hidden" id="doneCard">
+    <div class="ring">✓</div>
+    <h2 id="doneTitle">تم التسجيل</h2>
+    <p id="doneMsg"></p>
+    <button class="ghost" onclick="location.reload()">تسجيل شخص آخر</button>
+  </div>
+</section>
+
+<!-- ============ ADMIN VIEW ============ -->
+<section id="adminView" class="hidden">
+  <div class="card" id="loginCard">
+    <h3 class="sec-title">دخول الموجه الصحي</h3>
+    <p style="margin:0 0 10px;color:var(--mut);font-size:14px">نفس كلمة مرور برنامج العيادة المدرسية.</p>
+    <input type="password" id="pw" placeholder="كلمة المرور">
+    <div id="loginErr" class="err"></div>
+    <button class="cta" id="loginBtn">دخول</button>
+  </div>
+
+  <div class="card hidden" id="listCard">
+    <div class="print-head">
+      <div>وزارة التعليم — الإدارة العامة للتعليم بمنطقة الرياض — ابتدائية هشام بن عبد الملك</div>
+      <h2>كشف منسوبي المدرسة الراغبين في لقاح الإنفلونزا الموسمية</h2>
+      <div id="printDate"></div>
+    </div>
+    <h3 class="sec-title noprint">الردود</h3>
+    <div class="stats">
+      <div class="stat"><b id="sTotal">٠</b>المسجلون</div>
+      <div class="stat t"><b id="sYes">٠</b>يرغبون</div>
+      <div class="stat m"><b id="sNo">٠</b>لا يرغبون</div>
+      <div class="stat c"><b id="sFlag">٠</b>تنبيه للفريق</div>
+    </div>
+    <div class="tools">
+      <select id="filter">
+        <option value="all">الكل</option>
+        <option value="yes">الراغبون فقط</option>
+        <option value="no">غير الراغبين</option>
+        <option value="flag">تحتاج تنبيه</option>
+      </select>
+      <button id="refreshBtn">تحديث</button>
+      <button onclick="window.print()">طباعة الكشف</button>
+      <button id="xlsBtn">تصدير Excel</button>
+      <button id="logoutBtn">خروج</button>
+    </div>
+    <div style="overflow-x:auto">
+    <table>
+      <thead><tr><th>م</th><th>الاسم</th><th>الجوال</th><th>الرغبة</th><th>ملاحظات الفحص</th><th>ملاحظات</th><th class="noprint">الوقت</th><th class="noprint"></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    </div>
+    <div class="sig"><span>الموجه الصحي: محمد مشعل العنزي</span><span>قائد المدرسة: خالد فرحان الدهمشي</span></div>
+  </div>
+</section>
+</main>
+
+<footer>التوجيه الصحي — ابتدائية هشام بن عبد الملك · <a href="#admin">دخول الموجه الصحي</a></footer>
+
+<script>
+const SB_URL="https://yclpmibmojmvokcdthba.supabase.co";
+const SB_KEY="sb_publishable_37p0wHFHCfBN5RPFP5Uu2A_ZPTfpq5Z";
+const COUNSELOR_EMAIL="counselor@hesham-school-health.app";
+const TABLE="flu_vaccine_staff";
+const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{storageKey:"flu-vaccine-auth"}});
+
+const AR=d=>String(d).replace(/\d/g,x=>"٠١٢٣٤٥٦٧٨٩"[x]);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+function hijri(d){
+  try{
+    const p=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{day:"numeric",month:"numeric",year:"numeric"}).formatToParts(d);
+    const g=t=>p.find(x=>x.type===t).value;
+    return AR(`${g("day")}/${g("month")}/${g("year")}`)+"هـ";
+  }catch(e){return""}
+}
+const dayName=d=>new Intl.DateTimeFormat("ar-SA",{weekday:"long"}).format(d);
+$("hdrDate").textContent=`${dayName(new Date())} ${hijri(new Date())}`;
+
+/* ---------- teacher form ---------- */
+const QS=["fever_now","severe_allergy","prev_reaction","gbs_history","already_taken"];
+const val=n=>{const e=document.querySelector(`input[name="${n}"]:checked`);return e?e.value:null};
+document.querySelectorAll('input[name="want"]').forEach(r=>r.addEventListener("change",()=>{
+  $("screen").classList.toggle("hidden",val("want")!=="yes");
+}));
+QS.forEach(q=>document.querySelectorAll(`input[name="${q}"]`).forEach(r=>r.addEventListener("change",()=>{
+  $("screenWarn").classList.toggle("hidden",!QS.some(k=>val(k)==="1"));
+})));
+
+$("frm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const err=$("err");err.textContent="";
+  const name=$("name").value.trim().replace(/\s+/g," ");
+  const want=val("want");
+  if(name.split(" ").length<3||name.length<5){err.textContent="فضلاً اكتب اسمك الثلاثي أو الرباعي.";$("name").focus();return}
+  const mobile=$("mobile").value.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g,"");
+  if(!/^05\d{8}$/.test(mobile)){err.textContent="فضلاً اكتب رقم جوال صحيح يبدأ بـ ٠٥ ومكوّن من ١٠ أرقام.";$("mobile").focus();return}
+  if(!want){err.textContent="فضلاً اختر: هل ترغب في أخذ اللقاح؟";return}
+  if(want==="yes"&&QS.some(q=>val(q)===null)){err.textContent="فضلاً أجب عن الأسئلة السريعة.";return}
+  if(!$("ack").checked){err.textContent="فضلاً أكّد الاطلاع على التعليمات.";return}
+  const row={full_name:name,mobile,wants_vaccine:want==="yes",notes:$("notes").value.trim()||null};
+  if(want==="yes")QS.forEach(q=>row[q]=val(q)==="1");
+  const btn=$("sendBtn");btn.disabled=true;btn.textContent="جارٍ الإرسال...";
+  const {error}=await sb.from(TABLE).insert(row);
+  btn.disabled=false;btn.textContent="إرسال التسجيل";
+  if(error){err.textContent="تعذّر الإرسال، تأكد من الاتصال بالإنترنت وحاول مرة أخرى.";console.error(error);return}
+  $("formCard").classList.add("hidden");
+  $("doneCard").classList.remove("hidden");
+  $("doneTitle").textContent=`شكرًا ${name.split(" ")[0]}`;
+  $("doneMsg").textContent=row.wants_vaccine
+    ? (QS.some(q=>row[q]) ? "سُجّلت رغبتك في اللقاح، وسيُبلَّغ الفريق الطبي بإجاباتك. نسّق مع الموجه الصحي قبل حضورك لغرفة العيادة غدًا بين ٧ و١٠ صباحًا."
+                          : "سُجّلت رغبتك في اللقاح. نسّق مع الموجه الصحي قبل حضورك لغرفة العيادة غدًا بين ٧ و١٠ صباحًا.")
+    : "سُجّل عدم رغبتك في اللقاح. يمكنك التسجيل مجددًا إن غيّرت رأيك.";
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+
+/* ---------- admin ---------- */
+let ALL=[];
+const FLAG_LBL={fever_now:"حرارة/مرض حاد",severe_allergy:"حساسية شديدة",prev_reaction:"تفاعل سابق",gbs_history:"غيلان باريه",already_taken:"أخذه مسبقًا"};
+const flags=r=>QS.filter(q=>r[q]).map(q=>FLAG_LBL[q]);
+function route(){
+  const admin=location.hash==="#admin";
+  $("teacherView").classList.toggle("hidden",admin);
+  $("adminView").classList.toggle("hidden",!admin);
+  $("main").classList.toggle("wide",admin);
+  $("heroText").textContent=admin?"لوحة متابعة تسجيلات منسوبي المدرسة.":"سجّل رغبتك في أخذ اللقاح لدى الفريق الطبي التابع لوزارة الصحة.";
+  if(admin)checkSession();
+}
+window.addEventListener("hashchange",route);
+async function checkSession(){const {data}=await sb.auth.getSession();if(data.session)showList()}
+$("loginBtn").onclick=async()=>{
+  $("loginErr").textContent="";
+  const {error}=await sb.auth.signInWithPassword({email:COUNSELOR_EMAIL,password:$("pw").value});
+  if(error){$("loginErr").textContent="كلمة المرور غير صحيحة.";return}
+  showList();
+};
+$("pw").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click()});
+$("logoutBtn").onclick=async()=>{await sb.auth.signOut();location.reload()};
+$("refreshBtn").onclick=load;
+$("filter").onchange=render;
+
+async function showList(){
+  $("loginCard").classList.add("hidden");
+  $("listCard").classList.remove("hidden");
+  $("printDate").textContent=`${dayName(new Date())} ${hijri(new Date())}`;
+  await load();
+}
+async function load(){
+  const {data,error}=await sb.from(TABLE).select("*").order("created_at",{ascending:true});
+  if(error){alert("تعذّر تحميل البيانات");return}
+  const m=new Map();data.forEach(r=>m.set(r.full_name.trim(),r));
+  ALL=[...m.values()].sort((a,b)=>a.full_name.localeCompare(b.full_name,"ar"));
+  render();
+}
+function render(){
+  const f=$("filter").value;
+  const yes=ALL.filter(r=>r.wants_vaccine),no=ALL.filter(r=>!r.wants_vaccine),fl=yes.filter(r=>flags(r).length);
+  $("sTotal").textContent=AR(ALL.length);$("sYes").textContent=AR(yes.length);$("sNo").textContent=AR(no.length);$("sFlag").textContent=AR(fl.length);
+  const list=f==="yes"?yes:f==="no"?no:f==="flag"?fl:ALL;
+  $("rows").innerHTML=list.length?list.map((r,i)=>{
+    const fs=r.wants_vaccine?flags(r):[];
+    const t=new Date(r.created_at);
+    return `<tr class="${fs.length?"flag":""}"><td>${AR(i+1)}</td><td>${esc(r.full_name)}</td><td>${r.mobile?`<a href="tel:${esc(r.mobile)}" style="color:inherit">${AR(esc(r.mobile))}</a>`:"—"}</td>
+      <td><span class="pill ${r.wants_vaccine?"ok":"no"}">${r.wants_vaccine?"يرغب":"لا يرغب"}</span></td>
+      <td>${fs.length?esc(fs.join("، ")):"—"}</td><td>${esc(r.notes)||"—"}</td>
+      <td class="noprint">${AR(t.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}))}</td>
+      <td class="noprint"><button class="del" onclick="del(${Number(r.id)})">حذف</button></td></tr>`;
+  }).join(""):`<tr><td colspan="8">لا توجد ردود بعد</td></tr>`;
+}
+async function del(id){
+  if(!confirm("حذف هذا التسجيل؟"))return;
+  const {error}=await sb.from(TABLE).delete().eq("id",id);
+  if(error){alert("تعذّر الحذف");return}
+  load();
+}
+$("xlsBtn").onclick=()=>{
+  const rows=ALL.map((r,i)=>({"م":i+1,"الاسم":r.full_name,"الجوال":r.mobile||"","الرغبة":r.wants_vaccine?"يرغب":"لا يرغب",
+    "ملاحظات الفحص":r.wants_vaccine?flags(r).join("، "):"","ملاحظات":r.notes||"","وقت التسجيل":new Date(r.created_at).toLocaleString("en-GB")}));
+  const ws=XLSX.utils.json_to_sheet(rows);ws["!cols"]=[{wch:5},{wch:32},{wch:13},{wch:10},{wch:30},{wch:30},{wch:20}];
+  const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,"لقاح الإنفلونزا");
+  XLSX.writeFile(wb,"كشف لقاح الإنفلونزا الموسمية.xlsx");
+};
+route();
+</script>
+</body>
+</html>
